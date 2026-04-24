@@ -1,8 +1,16 @@
 import { View, Text, Pressable, ImageBackground } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useEffect } from 'react';
+import { auth } from '../firebaseConfig/firebaseConfig';
+import { signOut } from 'firebase/auth';
 
 export default function HomeScreen() {
   const router = useRouter();
+  
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.replace('/login');
+  };
 
   return (
     <ImageBackground
@@ -15,10 +23,28 @@ export default function HomeScreen() {
           flex: 1,
           justifyContent: 'center',
           alignItems: 'center',
-          backgroundColor: 'rgba(0,0,0,0.6)', // dark overlay
+          backgroundColor: 'rgba(0,0,0,0.6)',
           padding: 20,
         }}
       >
+        {/* 🔴 Logout Button (Top Right) */}
+        <Pressable
+          onPress={handleLogout}
+          style={{
+            position: 'absolute',
+            top: 50,
+            right: 20,
+            backgroundColor: '#ef4444',
+            paddingVertical: 8,
+            paddingHorizontal: 15,
+            borderRadius: 20,
+          }}
+        >
+          <Text style={{ color: '#fff', fontWeight: 'bold' }}>
+             Logout
+          </Text>
+        </Pressable>
+
         {/* Title */}
         <Text
           style={{

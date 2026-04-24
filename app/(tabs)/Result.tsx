@@ -1,20 +1,41 @@
 import { View, Text, Pressable, Animated } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
-
+import { db, auth } from '../firebaseConfig/firebaseConfig';
+import { addDoc, collection } from 'firebase/firestore';
 export default function ResultScreen() {
   const router = useRouter();
   const { score } = useLocalSearchParams();
 
   const scaleAnim = useRef(new Animated.Value(0)).current;
 
-  useEffect(() => {
-    Animated.spring(scaleAnim, {
-      toValue: 1,
-      useNativeDriver: true,
-    }).start();
-  }, []);
+ useEffect(() => {
+  Animated.spring(scaleAnim, {
+    toValue: 1,
+    useNativeDriver: true,
+  }).start();
 
+  if (score) {
+    saveScore();
+  }
+}, [score]);
+  const saveScore = async () => {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) return;
+
+    await addDoc(collection(db, "results"), {
+      email: user.email,
+      score: Number(score),
+      date: new Date().toISOString(),
+    });
+
+    console.log("Score saved 🔥");
+  } catch (error) {
+    console.log("Error saving score:", error);
+  }
+};
   const numericScore = Number(score);
 
   const message =
